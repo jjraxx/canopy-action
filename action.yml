@@ -1,0 +1,59 @@
+name: 'Canopy Site Health Gate'
+description: 'Grade a URL or domain with Canopy (canopystack.dev) and fail the build if it scores below a bar.'
+author: 'Canopy'
+branding:
+  icon: 'shield'
+  color: 'green'
+
+inputs:
+  url:
+    description: >
+      The URL or domain to check. Most layers take a full URL
+      (https://example.com); email, dns and site take a bare domain
+      (example.com).
+    required: true
+  layer:
+    description: >
+      Which Canopy analyzer to run: scan (security headers), seo, perf,
+      a11y, links, email, dns, site (all eleven layers, one weighted grade),
+      or pages (a sitemap-wide sweep). Defaults to site.
+    required: false
+    default: 'site'
+  fail-under:
+    description: >
+      Minimum passing grade (A-F) or numeric score (0-100). The step fails
+      when the target scores below this bar.
+    required: false
+    default: 'C'
+  api-key:
+    description: >
+      Optional Canopy Pro API key (from /account), sent as
+      Authorization: Bearer. Raises the rate limit and buckets it to the
+      key instead of the runner's shared IP.
+    required: false
+    default: ''
+  post-summary:
+    description: 'Append the Markdown report card to $GITHUB_STEP_SUMMARY.'
+    required: false
+    default: 'true'
+
+outputs:
+  grade:
+    description: 'Letter grade Canopy returned (A-F).'
+    value: ${{ steps.canopy.outputs.grade }}
+  score:
+    description: 'Numeric score Canopy returned (0-100).'
+    value: ${{ steps.canopy.outputs.score }}
+
+runs:
+  using: 'composite'
+  steps:
+    - id: canopy
+      shell: bash
+      run: "${{ github.action_path }}/run.sh"
+      env:
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_LAYER: ${{ inputs.layer }}
+        INPUT_FAIL_UNDER: ${{ inputs.fail-under }}
+        INPUT_API_KEY: ${{ inputs.api-key }}
+        INPUT_POST_SUMMARY: ${{ inputs.post-summary }}
